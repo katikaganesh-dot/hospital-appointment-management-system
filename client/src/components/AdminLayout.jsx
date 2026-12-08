@@ -129,7 +129,7 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-10 h-full w-72 max-w-[85vw] shadow-xl">

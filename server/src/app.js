@@ -19,14 +19,20 @@ function createApp(envOverride) {
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 
   app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin) return callback(null, true);
-        if (config.allowedOrigins.includes("*")) return callback(null, true);
-        if (config.allowedOrigins.includes(origin)) return callback(null, true);
-        return callback(new Error("Origin not allowed by CORS"));
-      },
-      credentials: true,
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      const host = req.headers["x-forwarded-host"] || req.headers.host;
+      if (!origin) return callback(null, { origin: true, credentials: true });
+      if (config.allowedOrigins.includes("*")) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      if (config.allowedOrigins.includes(origin)) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      if (host && (origin === `https://${host}` || origin === `http://${host}`)) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      return callback(new Error("Origin not allowed by CORS"));
     })
   );
 

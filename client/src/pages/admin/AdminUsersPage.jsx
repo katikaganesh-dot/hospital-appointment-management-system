@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ShieldPlus, X, Search } from "lucide-react";
+import { UserPlus, X, Search } from "lucide-react";
 import apiClient, { extractErrorMessage } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -143,7 +143,7 @@ export default function AdminUsersPage() {
           onClick={() => setShowCreateModal(true)}
           className="btn-med-primary inline-flex items-center gap-1.5 text-xs"
         >
-          <ShieldPlus className="h-4 w-4" />
+          <UserPlus className="h-4 w-4" />
           Add Admin User
         </button>
       }

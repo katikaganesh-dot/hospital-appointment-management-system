@@ -442,6 +442,13 @@ export default function HomePage() {
                     <LogIn className="h-4 w-4" />
                     Sign In to Existing Account
                   </Link>
+                  <Link
+                    to="/admin/login"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-med-primary" />
+                    Admin Console Login
+                  </Link>
                 </div>
               </div>
             </div>
