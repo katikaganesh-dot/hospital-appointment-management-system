@@ -17,7 +17,8 @@ from utils import generate_time_slots_for_date
 def create_app(config_name: str | None = None) -> Flask:
     """Application factory for the Hospital Appointment Management System."""
     if config_name is None:
-        config_name = os.environ.get("FLASK_ENV", "default")
+        default_env = "production" if os.environ.get("VERCEL") else "default"
+        config_name = os.environ.get("FLASK_ENV", default_env)
 
     app = Flask(__name__)
     cfg = config_map.get(config_name, config_map["default"])
@@ -37,7 +38,12 @@ def create_app(config_name: str | None = None) -> Flask:
             app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1
         )
 
-    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    try:
+        os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    except OSError:
+        # Serverless environments (e.g., Vercel) have a read-only code directory
+        app.config["UPLOAD_FOLDER"] = "/tmp/doctors"
+        os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
     # Initialize Flask extensions
     db.init_app(app)
@@ -57,6 +63,34 @@ def create_app(config_name: str | None = None) -> Flask:
     app.register_blueprint(patient_bp)
     app.register_blueprint(doctor_bp)
     app.register_blueprint(admin_bp)
+
+    # Optional serverless auto-initialization when AUTO_INIT_DB=true (e.g., Vercel)
+    if os.environ.get("AUTO_INIT_DB", "false").lower() == "true":
+        with app.app_context():
+            try:
+                from seed import SAMPLE_SPECIALIZATIONS
+
+                db.create_all()
+                if Specialization.query.count() == 0:
+                    for name, desc, icon in SAMPLE_SPECIALIZATIONS:
+                        db.session.add(
+                            Specialization(
+                                name=name, description=desc, icon_class=icon, is_active=True
+                            )
+                        )
+                    db.session.commit()
+                admin_email = os.environ.get("ADMIN_EMAIL")
+                admin_password = os.environ.get("ADMIN_PASSWORD")
+                if admin_email and admin_password:
+                    create_admin_account(
+                        email=admin_email,
+                        password=admin_password,
+                        full_name=os.environ.get("ADMIN_NAME", "System Administrator"),
+                    )
+                if os.environ.get("SEED_DEMO_DATA", "false").lower() == "true":
+                    seed_sample_data()
+            except Exception as exc:
+                app.logger.warning("AUTO_INIT_DB skipped/deferred: %s", exc)
 
     # Global template context
     @app.context_processor
