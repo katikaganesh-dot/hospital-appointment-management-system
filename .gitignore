@@ -1,43 +1,43 @@
-# Virtual environments & Node
-venv/
-.venv/
-env/
+# Dependencies
 node_modules/
+client/node_modules/
+server/node_modules/
 
-# Environment variables
-.env
-.env.*
-!.env.example
-
-# Temporary & Log files
-*.log
+# Build & temporary files
+client/dist/
+client/build/
+server/dist/
+dist/
+build/
+coverage/
+tmp/
 *.tmp
 *.bak
+*.log
+npm-debug.log*
 
-# Python cache
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
+# Environment variables & secrets
+.env
+*.env
+.env.*
+client/.env
+server/.env
+!.env.example
+!client/.env.example
+!server/.env.example
+*.pem
+*.key
 
-# Instance & local test databases
-instance/
+# Local database artifacts
 *.db
 *.sqlite3
-hospital.db*
+
+# Uploads (keep folder structure)
+server/uploads/doctors/*
+!server/uploads/doctors/.gitkeep
 
 # IDE & OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Uploads (keep folder structure)
-static/images/doctors/*
-!static/images/doctors/.gitkeep
-!static/images/doctors/default-doctor.svg
-
-# Pytest
-.pytest_cache/
-.coverage
-htmlcov/

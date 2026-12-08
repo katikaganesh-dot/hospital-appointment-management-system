@@ -1,0 +1,158 @@
+{
+  "info": {
+    "name": "MediCare Plus Hospital Management System (MERN + MongoDB Atlas)",
+    "description": "Complete REST API collection covering Auth, Public, Patient (Appointments, Prescriptions, Medical Records, Payments), Doctor, and Admin CRUD endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "doctorId", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "paymentId", "value": "" },
+    { "key": "departmentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Public & Health",
+      "item": [
+        { "name": "Health Check (MongoDB Atlas)", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Home Overview", "request": { "method": "GET", "url": "{{baseUrl}}/public/home" } },
+        { "name": "List Doctors", "request": { "method": "GET", "url": "{{baseUrl}}/doctors?page=1" } },
+        { "name": "Get Doctor Detail", "request": { "method": "GET", "url": "{{baseUrl}}/doctors/{{doctorId}}" } },
+        { "name": "Get Doctor Slots", "request": { "method": "GET", "url": "{{baseUrl}}/doctors/{{doctorId}}/slots?date=2026-12-15" } }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Test Patient\",\n  \"email\": \"test.patient@example.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"dateOfBirth\": \"1998-05-14\",\n  \"gender\": \"Male\",\n  \"address\": \"100 MG Road, Bengaluru\",\n  \"bloodGroup\": \"O+\",\n  \"password\": \"PatientPass1\",\n  \"confirmPassword\": \"PatientPass1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aarav.patient@example.local\",\n  \"password\": \"PatientDemo@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patient",
+      "item": [
+        { "name": "Patient Dashboard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/patient/dashboard" } },
+        {
+          "name": "Book Appointment (creates Payment)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/patient/appointments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"appointmentDate\": \"2026-12-15\",\n  \"appointmentTime\": \"09:30\",\n  \"reason\": \"Routine cardiology consultation.\",\n  \"paymentMethod\": \"UPI\"\n}"
+            }
+          }
+        },
+        { "name": "List My Prescriptions", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/patient/prescriptions" } },
+        { "name": "List My Medical Records", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/patient/medical-records" } },
+        { "name": "List My Payments", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/patient/payments" } },
+        {
+          "name": "Pay Consultation Fee",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/patient/payments/{{paymentId}}/pay",
+            "body": { "mode": "raw", "raw": "{\n  \"paymentMethod\": \"UPI\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctor",
+      "item": [
+        { "name": "Doctor Dashboard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/doctor/dashboard" } },
+        {
+          "name": "Issue Prescription",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/doctor/prescriptions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentId\": \"{{appointmentId}}\",\n  \"diagnosis\": \"Seasonal Viral Fever\",\n  \"medications\": [{ \"name\": \"Paracetamol\", \"dosage\": \"500 mg\", \"frequency\": \"Twice daily\", \"durationDays\": 5 }],\n  \"advice\": \"Rest and hydrate.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Medical Record",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/doctor/medical-records",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentId\": \"{{appointmentId}}\",\n  \"recordType\": \"Vital Signs\",\n  \"title\": \"Initial Vitals\",\n  \"summary\": \"Vitals normal.\",\n  \"vitals\": { \"bloodPressure\": \"120/80 mmHg\", \"heartRateBpm\": 72 }\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        { "name": "Admin Dashboard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/dashboard" } },
+        { "name": "List Departments", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/departments" } },
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/departments",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ophthalmology\",\n  \"code\": \"OPHT\",\n  \"description\": \"Comprehensive eye care\"\n}" }
+          }
+        },
+        { "name": "List Payments", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/payments" } },
+        { "name": "Get Reports", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/reports" } },
+        { "name": "Export Reports CSV", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/reports/export.csv" } }
+      ]
+    }
+  ]
+}
