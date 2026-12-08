@@ -67,7 +67,14 @@ async function querySourceDatabase(sourceUrl) {
   }
 
   if (sourceUrl.startsWith("sqlite:")) {
-    const sqlite3 = require("sqlite3");
+    let sqlite3;
+    try {
+      sqlite3 = require("sqlite3");
+    } catch {
+      throw new Error(
+        "The optional 'sqlite3' package is not installed. Run 'npm install --no-save sqlite3' inside server/ before migrating from SQLite."
+      );
+    }
     const filePath = sourceUrl.replace(/^sqlite:\/+/, "");
     const db = new sqlite3.Database(filePath, sqlite3.OPEN_READONLY);
     return {
