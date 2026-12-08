@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Doctor' if doctor else 'Add New Doctor' }} — Admin Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">{{ 'Edit Doctor: Dr. ' + doctor.user.full_name if doctor else 'Add New Doctor' }}</h2>
+      <p class="text-muted small mb-0">Configure doctor credentials, specialization, fee, and availability.</p>
+    </div>
+    <a href="{{ url_for('admin.doctors') }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Back to Doctors
+    </a>
+  </div>
+
+  <div class="med-card p-4 p-lg-5">
+    <form method="POST" enctype="multipart/form-data" action="{{ url_for('admin.edit_doctor', doctor_id=doctor.id) if doctor else url_for('admin.add_doctor') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+          <input type="text" name="full_name" class="form-control" value="{{ doctor.user.full_name if doctor else form_data.get('full_name', '') }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+          <input type="email" name="email" class="form-control" value="{{ doctor.user.email if doctor else form_data.get('email', '') }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
+          <input type="tel" name="phone" class="form-control" value="{{ doctor.user.phone if doctor else form_data.get('phone', '') }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Specialization <span class="text-danger">*</span></label>
+          {% set current_spec = doctor.specialization_id if doctor else form_data.get('specialization_id') %}
+          <select name="specialization_id" class="form-select" required>
+            <option value="">Select Specialization</option>
+            {% for spec in specializations %}
+              <option value="{{ spec.id }}" {% if current_spec == spec.id %}selected{% endif %}>{{ spec.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Qualification <span class="text-danger">*</span></label>
+          <input type="text" name="qualification" class="form-control" placeholder="e.g., MBBS, MD" value="{{ doctor.qualification if doctor else form_data.get('qualification', '') }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Experience (Years) <span class="text-danger">*</span></label>
+          <input type="number" name="experience_years" class="form-control" min="0" value="{{ doctor.experience_years if doctor else form_data.get('experience_years', 1) }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Consultation Fee (&#8377;) <span class="text-danger">*</span></label>
+          <input type="number" step="0.01" name="consultation_fee" class="form-control" min="0" value="{{ '%.2f'|format(doctor.consultation_fee) if doctor else form_data.get('consultation_fee', '500.00') }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Profile Photo</label>
+          <input type="file" name="profile_photo" class="form-control" accept=".png,.jpg,.jpeg,.webp,.svg">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">
+            {{ 'Reset Password (Optional)' if doctor else 'Initial Password' }}
+            {% if not doctor %}<span class="text-danger">*</span>{% endif %}
+          </label>
+          <input type="password" name="password" class="form-control" minlength="8" {% if not doctor %}required{% endif %}>
+          <div class="form-text">Min 8 characters with letters and numbers.</div>
+        </div>
+        <div class="col-md-6 d-flex align-items-center gap-4 pt-3">
+          <div class="form-check form-switch">
+            {% set avail_checked = doctor.is_available if doctor else form_data.get('is_available', True) %}
+            <input class="form-check-input" type="checkbox" id="is_available" name="is_available" {% if avail_checked %}checked{% endif %}>
+            <label class="form-check-label fw-semibold" for="is_available">Available for Booking</label>
+          </div>
+          {% if doctor %}
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="is_active" name="is_active" {% if doctor.user.is_active %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="is_active">Account Active</label>
+            </div>
+          {% endif %}
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Bio / Clinical Summary</label>
+          <textarea name="bio" class="form-control" rows="3">{{ doctor.bio if doctor and doctor.bio else form_data.get('bio', '') }}</textarea>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex justify-content-end gap-2">
+        <a href="{{ url_for('admin.doctors') }}" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary px-4">
+          {{ 'Save Doctor Changes' if doctor else 'Create Doctor Account' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

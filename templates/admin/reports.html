@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; Analytics — Admin Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">Hospital Reports &amp; Analytics</h2>
+      <p class="text-muted small mb-0">Filter appointments by date range and export records to CSV.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">Dashboard</a>
+      <a href="{{ url_for('admin.export_reports_csv') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Download CSV Report
+      </a>
+    </div>
+  </div>
+
+  <form method="GET" action="{{ url_for('admin.reports') }}" class="med-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Start Date</label>
+        <input type="date" name="start_date" value="{{ start_date }}" class="form-control">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">End Date</label>
+        <input type="date" name="end_date" value="{{ end_date }}" class="form-control">
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-primary w-100">Generate Report</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="small text-muted">Appointments in Selected Range</div>
+        <div class="fs-3 fw-bold text-primary">{{ total_in_range }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="small text-muted">Completed Consultations</div>
+        <div class="fs-3 fw-bold text-success">{{ status_summary.get('Completed', 0) }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="small text-muted">Completed Consultation Revenue</div>
+        <div class="fs-3 fw-bold text-dark">&#8377;{{ "%.2f"|format(estimated_revenue) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="med-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Status Distribution</h5>
+        <div style="height: 240px;">
+          <canvas id="reportStatusChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="med-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Doctor Workload Summary</h5>
+        {% if doctor_rows %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Doctor</th>
+                  <th>Total</th>
+                  <th>Pending</th>
+                  <th>Confirmed</th>
+                  <th>Completed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in doctor_rows %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">Dr. {{ row.name }}</div>
+                      <div class="small text-muted">{{ row.specialization }}</div>
+                    </td>
+                    <td class="fw-bold">{{ row.total }}</td>
+                    <td>{{ row.pending }}</td>
+                    <td>{{ row.confirmed }}</td>
+                    <td class="text-success fw-semibold">{{ row.completed }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No appointments found within this date range.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const ctx = document.getElementById("reportStatusChart");
+  if (ctx) {
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: ["Pending", "Confirmed", "Completed", "Cancelled", "Rejected"],
+        datasets: [{
+          label: "Appointments",
+          data: [
+            {{ status_summary.get('Pending', 0) }},
+            {{ status_summary.get('Confirmed', 0) }},
+            {{ status_summary.get('Completed', 0) }},
+            {{ status_summary.get('Cancelled', 0) }},
+            {{ status_summary.get('Rejected', 0) }}
+          ],
+          backgroundColor: ["#ffc107", "#0d6efd", "#198754", "#6c757d", "#dc3545"],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

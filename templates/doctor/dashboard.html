@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard — {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-primary-subtle text-primary-emphasis mb-2">Doctor Portal &middot; {{ doctor.specialization.name }}</span>
+      <h2 class="fw-bold mb-1">Welcome, Dr. {{ current_user.full_name }}</h2>
+      <p class="text-muted small mb-0">Review today's consultations, approve pending requests, and manage your schedule.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('doctor.availability') }}" class="btn btn-primary">
+        <i class="bi bi-calendar-week me-1"></i>Manage Availability
+      </a>
+      <a href="{{ url_for('doctor.appointments') }}" class="btn btn-outline-primary">
+        <i class="bi bi-list-ul me-1"></i>All Appointments
+      </a>
+      <a href="{{ url_for('doctor.profile') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-person-badge me-1"></i>Profile
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card d-flex align-items-center justify-content-between">
+        <div>
+          <div class="small text-muted">Today's Visits</div>
+          <div class="fs-3 fw-bold text-primary">{{ stats.today_count }}</div>
+        </div>
+        <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-calendar-day"></i></span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card d-flex align-items-center justify-content-between">
+        <div>
+          <div class="small text-muted">Pending Requests</div>
+          <div class="fs-3 fw-bold text-warning">{{ stats.pending_count }}</div>
+        </div>
+        <span class="stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i></span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card d-flex align-items-center justify-content-between">
+        <div>
+          <div class="small text-muted">Confirmed Upcoming</div>
+          <div class="fs-3 fw-bold text-info">{{ stats.confirmed_count }}</div>
+        </div>
+        <span class="stat-icon bg-info-subtle text-info-emphasis"><i class="bi bi-check2-square"></i></span>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card d-flex align-items-center justify-content-between">
+        <div>
+          <div class="small text-muted">Completed</div>
+          <div class="fs-3 fw-bold text-success">{{ stats.completed_count }}</div>
+        </div>
+        <span class="stat-icon bg-success-subtle text-success"><i class="bi bi-clipboard2-check"></i></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Today's Appointments -->
+    <div class="col-lg-8">
+      <div class="med-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-calendar-check text-primary me-2"></i>Today's Appointments</h5>
+          <a href="{{ url_for('doctor.appointments', date_filter='today') }}" class="small text-decoration-none">View all today</a>
+        </div>
+        {% if todays_appointments %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Patient</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for appt in todays_appointments %}
+                  <tr>
+                    <td class="fw-semibold">{{ appt.appointment_time.strftime('%I:%M %p') }}</td>
+                    <td>
+                      <div class="fw-semibold">{{ appt.patient.user.full_name }}</div>
+                      <div class="small text-muted">{{ appt.appointment_code }}</div>
+                    </td>
+                    <td class="small text-muted">{{ appt.reason[:55] }}{% if appt.reason|length > 55 %}...{% endif %}</td>
+                    <td><span class="badge {{ appt.status_badge_class }}">{{ appt.status }}</span></td>
+                    <td class="text-end">
+                      <a href="{{ url_for('doctor.appointment_detail', appointment_id=appt.id) }}" class="btn btn-outline-primary btn-sm">Details</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted">No appointments scheduled for today.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Chart + Weekly Schedule -->
+    <div class="col-lg-4">
+      <div class="med-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart text-primary me-2"></i>Appointment Breakdown</h5>
+        <div style="height: 200px;">
+          <canvas id="doctorStatusChart"></canvas>
+        </div>
+      </div>
+
+      <div class="med-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="fw-bold mb-0">Active Availability</h6>
+          <a href="{{ url_for('doctor.availability') }}" class="small text-decoration-none">Edit</a>
+        </div>
+        <div class="small mb-2">
+          Status:
+          {% if doctor.is_available %}
+            <span class="badge bg-success-subtle text-success-emphasis">Accepting Bookings</span>
+          {% else %}
+            <span class="badge bg-secondary-subtle text-secondary-emphasis">Paused</span>
+          {% endif %}
+        </div>
+        {% if availabilities %}
+          <ul class="list-unstyled small mb-0 d-grid gap-1">
+            {% for av in availabilities %}
+              <li class="d-flex justify-content-between">
+                <span class="fw-semibold">{{ av.day_name }}</span>
+                <span class="text-muted">{{ av.start_time.strftime('%I:%M %p') }} - {{ av.end_time.strftime('%I:%M %p') }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small text-muted mb-0">No active days configured.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Requests & Confirmed Appointments -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="med-card p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-inbox text-warning me-2"></i>Pending Appointment Requests</h5>
+        {% if pending_requests %}
+          <div class="d-grid gap-3">
+            {% for appt in pending_requests %}
+              <div class="border rounded-3 p-3 bg-light-subtle">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div>
+                    <div class="fw-bold">{{ appt.patient.user.full_name }}</div>
+                    <div class="small text-muted">{{ appt.appointment_date.strftime('%b %d, %Y') }} at {{ appt.appointment_time.strftime('%I:%M %p') }} &middot; {{ appt.appointment_code }}</div>
+                  </div>
+                  <a href="{{ url_for('doctor.appointment_detail', appointment_id=appt.id) }}" class="btn btn-link btn-sm p-0">View</a>
+                </div>
+                <p class="small text-secondary mb-2">{{ appt.reason }}</p>
+                <div class="d-flex gap-2">
+                  <form method="POST" action="{{ url_for('doctor.update_appointment_status', appointment_id=appt.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="confirm">
+                    <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check-lg me-1"></i>Accept</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('doctor.update_appointment_status', appointment_id=appt.id) }}" data-confirm="Reject appointment request {{ appt.appointment_code }}?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="reject">
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-lg me-1"></i>Reject</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No pending requests right now.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="med-card p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-check2-circle text-primary me-2"></i>Confirmed Upcoming Appointments</h5>
+        {% if confirmed_upcoming %}
+          <div class="d-grid gap-3">
+            {% for appt in confirmed_upcoming %}
+              <div class="border rounded-3 p-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div>
+                    <div class="fw-bold">{{ appt.patient.user.full_name }}</div>
+                    <div class="small text-muted">{{ appt.appointment_date.strftime('%b %d, %Y') }} at {{ appt.appointment_time.strftime('%I:%M %p') }}</div>
+                  </div>
+                  <a href="{{ url_for('doctor.appointment_detail', appointment_id=appt.id) }}" class="btn btn-outline-primary btn-sm">Open</a>
+                </div>
+                <form method="POST" action="{{ url_for('doctor.update_appointment_status', appointment_id=appt.id) }}" class="d-flex gap-2">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="complete">
+                  <input type="text" name="doctor_notes" class="form-control form-control-sm" placeholder="Optional consultation notes...">
+                  <button type="submit" class="btn btn-primary btn-sm text-nowrap">Mark Completed</button>
+                </form>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No confirmed upcoming appointments.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const ctx = document.getElementById("doctorStatusChart");
+  if (ctx) {
+    new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: ["Pending", "Confirmed", "Completed", "Cancelled", "Rejected"],
+        datasets: [{
+          data: [
+            {{ chart_counts.Pending }},
+            {{ chart_counts.Confirmed }},
+            {{ chart_counts.Completed }},
+            {{ chart_counts.Cancelled }},
+            {{ chart_counts.Rejected }}
+          ],
+          backgroundColor: ["#ffc107", "#0d6efd", "#198754", "#6c757d", "#dc3545"]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

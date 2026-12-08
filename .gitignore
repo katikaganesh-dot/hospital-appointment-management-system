@@ -1,0 +1,43 @@
+# Virtual environments & Node
+venv/
+.venv/
+env/
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Temporary & Log files
+*.log
+*.tmp
+*.bak
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Instance & local test databases
+instance/
+*.db
+*.sqlite3
+hospital.db*
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Uploads (keep folder structure)
+static/images/doctors/*
+!static/images/doctors/.gitkeep
+!static/images/doctors/default-doctor.svg
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Search Doctors — {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">Find Doctors &amp; Book Appointment</h2>
+      <p class="text-muted small mb-0">Search by specialist name or filter by medical department.</p>
+    </div>
+    <a href="{{ url_for('patient.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+  </div>
+
+  <form method="GET" action="{{ url_for('patient.doctors') }}" class="med-card p-3 mb-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search doctor name or qualification...">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <select name="specialization_id" class="form-select">
+          <option value="">All Specializations</option>
+          {% for spec in specializations %}
+            <option value="{{ spec.id }}" {% if selected_spec_id == spec.id %}selected{% endif %}>{{ spec.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-fill">Filter</button>
+        <a href="{{ url_for('patient.doctors') }}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-4">
+    {% for doc in doctors %}
+      <div class="col-md-6 col-lg-4">
+        <div class="med-card med-card-hover p-4 h-100 d-flex flex-column">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="{{ url_for('static', filename='images/doctors/' + doc.profile_photo) }}" alt="Dr. {{ doc.user.full_name }}" class="doctor-avatar">
+            <div>
+              <h5 class="fw-bold mb-1">Dr. {{ doc.user.full_name }}</h5>
+              <span class="badge bg-primary-subtle text-primary-emphasis">{{ doc.specialization.name }}</span>
+            </div>
+          </div>
+          <div class="small text-muted mb-2"><i class="bi bi-mortarboard me-1 text-primary"></i>{{ doc.qualification }}</div>
+          <p class="small text-secondary flex-grow-1">{{ doc.bio or 'Dedicated outpatient medical specialist.' }}</p>
+          <div class="d-flex justify-content-between align-items-center small pt-2 border-top mb-3">
+            <span><i class="bi bi-briefcase me-1 text-primary"></i>{{ doc.experience_years }} yrs exp.</span>
+            <span class="fw-bold">&#8377;{{ "%.0f"|format(doc.consultation_fee) }}</span>
+            {% if doc.is_available %}
+              <span class="badge bg-success-subtle text-success-emphasis">Available</span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary-emphasis">Unavailable</span>
+            {% endif %}
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('doctor_profile', doctor_id=doc.id) }}" class="btn btn-outline-secondary btn-sm flex-fill">Profile</a>
+            {% if doc.is_available %}
+              <a href="{{ url_for('patient.book_appointment', doctor_id=doc.id) }}" class="btn btn-primary btn-sm flex-fill">Book Slot</a>
+            {% else %}
+              <button class="btn btn-secondary btn-sm flex-fill" disabled>Unavailable</button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="med-card p-5 text-center text-muted">No doctors found matching your criteria.</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <nav class="mt-4">
+      <ul class="pagination justify-content-center">
+        {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+          {% if p %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('patient.doctors', page=p, q=q, specialization_id=selected_spec_id) }}">{{ p }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

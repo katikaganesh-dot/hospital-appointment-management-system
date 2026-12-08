@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Manage Doctors — Admin Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">Manage Doctors</h2>
+      <p class="text-muted small mb-0">Add new specialists, update profiles, or activate/deactivate accounts.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">Dashboard</a>
+      <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-person-plus me-1"></i>Add Doctor
+      </a>
+    </div>
+  </div>
+
+  <form method="GET" action="{{ url_for('admin.doctors') }}" class="med-card p-3 mb-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search doctor name, email, or specialization...">
+      </div>
+      <div class="col-md-4">
+        <select name="specialization_id" class="form-select">
+          <option value="">All Specializations</option>
+          {% for spec in specializations %}
+            <option value="{{ spec.id }}" {% if selected_spec_id == spec.id %}selected{% endif %}>{{ spec.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-fill">Search</button>
+        <a href="{{ url_for('admin.doctors') }}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="med-card p-3 p-md-4">
+    {% if doctors %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Doctor</th>
+              <th>Specialization</th>
+              <th>Experience / Fee</th>
+              <th>Account Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for doc in doctors %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <img src="{{ url_for('static', filename='images/doctors/' + doc.profile_photo) }}" alt="Dr. {{ doc.user.full_name }}" class="doctor-avatar-sm">
+                    <div>
+                      <div class="fw-semibold">Dr. {{ doc.user.full_name }}</div>
+                      <div class="small text-muted">{{ doc.user.email }} &middot; {{ doc.user.phone }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge bg-primary-subtle text-primary-emphasis">{{ doc.specialization.name }}</span>
+                  <div class="small text-muted mt-1">{{ doc.qualification }}</div>
+                </td>
+                <td class="small">
+                  <div>{{ doc.experience_years }} yrs experience</div>
+                  <div class="fw-semibold">&#8377;{{ "%.2f"|format(doc.consultation_fee) }}</div>
+                </td>
+                <td>
+                  {% if doc.user.is_active %}
+                    <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+                  {% else %}
+                    <span class="badge bg-danger-subtle text-danger-emphasis">Deactivated</span>
+                  {% endif %}
+                  {% if doc.is_available %}
+                    <span class="badge bg-info-subtle text-info-emphasis">Bookable</span>
+                  {% endif %}
+                </td>
+                <td class="text-end text-nowrap">
+                  <a href="{{ url_for('admin.edit_doctor', doctor_id=doc.id) }}" class="btn btn-outline-primary btn-sm">Edit</a>
+                  <form method="POST" action="{{ url_for('admin.toggle_doctor_status', doctor_id=doc.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-warning btn-sm">
+                      {% if doc.user.is_active %}Deactivate{% else %}Activate{% endif %}
+                    </button>
+                  </form>
+                  <form method="POST" action="{{ url_for('admin.delete_doctor', doctor_id=doc.id) }}" class="d-inline" data-confirm="Permanently delete Dr. {{ doc.user.full_name }} and all their appointments?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if pagination.pages > 1 %}
+        <nav class="mt-4">
+          <ul class="pagination justify-content-center mb-0">
+            {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+              {% if p %}
+                <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                  <a class="page-link" href="{{ url_for('admin.doctors', page=p, q=q, specialization_id=selected_spec_id) }}">{{ p }}</a>
+                </li>
+              {% else %}
+                <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="text-center py-5 text-muted">No doctors found.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

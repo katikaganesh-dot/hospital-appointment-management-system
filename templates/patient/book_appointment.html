@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment — Dr. {{ doctor.user.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <a href="{{ url_for('patient.doctors') }}" class="btn btn-link text-decoration-none ps-0 mb-3">
+    <i class="bi bi-arrow-left me-1"></i>Back to Doctors
+  </a>
+
+  <div class="row g-4">
+    <!-- Doctor Summary Card -->
+    <div class="col-lg-4">
+      <div class="med-card p-4">
+        <div class="text-center mb-3">
+          <img src="{{ url_for('static', filename='images/doctors/' + doctor.profile_photo) }}" alt="Dr. {{ doctor.user.full_name }}" class="doctor-avatar mb-3" style="width: 96px; height: 96px;">
+          <h4 class="fw-bold mb-1">Dr. {{ doctor.user.full_name }}</h4>
+          <span class="badge bg-primary-subtle text-primary-emphasis">{{ doctor.specialization.name }}</span>
+        </div>
+        <hr>
+        <div class="small d-grid gap-2">
+          <div><strong>Qualification:</strong> {{ doctor.qualification }}</div>
+          <div><strong>Experience:</strong> {{ doctor.experience_years }} Years</div>
+          <div><strong>Consultation Fee:</strong> &#8377;{{ "%.2f"|format(doctor.consultation_fee) }}</div>
+        </div>
+        <hr>
+        <h6 class="fw-bold small text-uppercase text-muted mb-2">Weekly Consultation Hours</h6>
+        {% if availabilities %}
+          <ul class="list-unstyled small mb-0 d-grid gap-1">
+            {% for avail in availabilities %}
+              <li class="d-flex justify-content-between">
+                <span class="fw-semibold">{{ avail.day_name }}</span>
+                <span class="text-muted">{{ avail.start_time.strftime('%I:%M %p') }} - {{ avail.end_time.strftime('%I:%M %p') }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small text-danger mb-0">No active working hours configured by this doctor.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Booking Form -->
+    <div class="col-lg-8">
+      <div class="med-card p-4 p-lg-5">
+        <h3 class="fw-bold mb-1">Schedule Your Consultation</h3>
+        <p class="text-muted small mb-4">Choose a date, pick an open time slot, and provide the reason for your visit.</p>
+
+        <form method="POST" action="{{ url_for('patient.book_appointment', doctor_id=doctor.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="appointment_time" id="appointment_time" value="">
+
+          <div class="mb-4">
+            <label for="appointment_date" class="form-label fw-semibold">1. Select Appointment Date <span class="text-danger">*</span></label>
+            <input type="date" class="form-control" id="appointment_date" name="appointment_date" value="{{ selected_date }}" min="{{ today_iso }}" required>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">2. Select Available Time Slot <span class="text-danger">*</span></label>
+            <div id="slot-container" data-doctor-id="{{ doctor.id }}">
+              {% if initial_slots %}
+                <div class="slot-grid">
+                  {% for slot in initial_slots %}
+                    <button
+                      type="button"
+                      class="slot-btn"
+                      data-time="{{ slot.time }}"
+                      {% if not slot.available %}disabled title="{{ slot.reason }}"{% endif %}
+                    >
+                      {{ slot.label }}
+                    </button>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+            <div id="slot-status-message" class="small text-muted mt-2">
+              {% if initial_slots %}
+                Click an available green/white slot above to select it.
+              {% else %}
+                No consultation slots available on {{ selected_date }}. Try selecting another working day.
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="reason" class="form-label fw-semibold">3. Reason for Appointment <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="reason" name="reason" rows="3" minlength="5" maxlength="1000" placeholder="Briefly describe your symptoms or purpose of consultation..." required>{{ reason }}</textarea>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="{{ url_for('patient.doctors') }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" id="submit-booking-btn" class="btn btn-primary px-4" disabled>
+              <i class="bi bi-calendar-check me-2"></i>Confirm Booking
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

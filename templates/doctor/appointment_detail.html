@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Appointment {{ appointment.appointment_code }} — Doctor Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <a href="{{ url_for('doctor.appointments') }}" class="btn btn-link text-decoration-none ps-0 mb-3">
+    <i class="bi bi-arrow-left me-1"></i>Back to Appointments
+  </a>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="med-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <span class="small text-muted text-uppercase fw-bold">Appointment Details</span>
+            <h3 class="fw-bold mb-0">{{ appointment.appointment_code }}</h3>
+          </div>
+          <span class="badge {{ appointment.status_badge_class }} fs-6">{{ appointment.status }}</span>
+        </div>
+
+        <table class="table table-bordered mb-0">
+          <tbody>
+            <tr>
+              <th class="bg-light" style="width: 35%;">Date &amp; Time</th>
+              <td>{{ appointment.appointment_date.strftime('%A, %B %d, %Y') }} at {{ appointment.appointment_time.strftime('%I:%M %p') }}</td>
+            </tr>
+            <tr>
+              <th class="bg-light">Patient Name</th>
+              <td class="fw-semibold">{{ appointment.patient.user.full_name }}</td>
+            </tr>
+            <tr>
+              <th class="bg-light">Age / Gender / Blood</th>
+              <td>{{ appointment.patient.age }} yrs &middot; {{ appointment.patient.gender }} &middot; {{ appointment.patient.blood_group or 'N/A' }}</td>
+            </tr>
+            <tr>
+              <th class="bg-light">Contact</th>
+              <td>{{ appointment.patient.user.phone }} &middot; {{ appointment.patient.user.email }}</td>
+            </tr>
+            <tr>
+              <th class="bg-light">Reason for Visit</th>
+              <td>{{ appointment.reason }}</td>
+            </tr>
+            <tr>
+              <th class="bg-light">Doctor Notes</th>
+              <td>{{ appointment.doctor_notes or 'No notes added yet.' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="med-card p-4">
+        <h5 class="fw-bold mb-3">Update Appointment</h5>
+        {% if appointment.status in ['Pending', 'Confirmed'] %}
+          <form method="POST" action="{{ url_for('doctor.update_appointment_status', appointment_id=appointment.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <label for="doctor_notes" class="form-label fw-semibold">Consultation / Clinical Notes</label>
+              <textarea id="doctor_notes" name="doctor_notes" class="form-control" rows="4" placeholder="Add instructions, observations, or follow-up notes...">{{ appointment.doctor_notes or '' }}</textarea>
+            </div>
+            <div class="d-grid gap-2">
+              {% if appointment.status == 'Pending' %}
+                <button type="submit" name="action" value="confirm" class="btn btn-success">
+                  <i class="bi bi-check-circle me-1"></i>Accept &amp; Confirm Appointment
+                </button>
+                <button type="submit" name="action" value="reject" class="btn btn-outline-danger" onclick="return confirm('Reject this appointment request?');">
+                  <i class="bi bi-x-circle me-1"></i>Reject Request
+                </button>
+              {% elif appointment.status == 'Confirmed' %}
+                <button type="submit" name="action" value="complete" class="btn btn-primary">
+                  <i class="bi bi-clipboard2-check me-1"></i>Mark as Completed
+                </button>
+              {% endif %}
+            </div>
+          </form>
+        {% else %}
+          <div class="alert alert-info small mb-0">
+            This appointment is currently <strong>{{ appointment.status }}</strong> and requires no further action.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

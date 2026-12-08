@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Patient Profile — {{ hospital_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">My Profile</h2>
+      <p class="text-muted small mb-0">Keep your contact details and emergency information up to date.</p>
+    </div>
+    <a href="{{ url_for('patient.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+  </div>
+
+  <div class="med-card p-4 p-lg-5">
+    <form method="POST" action="{{ url_for('patient.profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Full Name</label>
+          <input type="text" name="full_name" class="form-control" value="{{ current_user.full_name }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Email Address (Read-only)</label>
+          <input type="email" class="form-control bg-light" value="{{ current_user.email }}" disabled>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Phone Number</label>
+          <input type="tel" name="phone" class="form-control" value="{{ current_user.phone }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Date of Birth</label>
+          <input type="date" name="date_of_birth" class="form-control" value="{{ patient.date_of_birth.isoformat() }}" max="{{ today_iso }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Gender</label>
+          <select name="gender" class="form-select" required>
+            {% for g in ['Male', 'Female', 'Other'] %}
+              <option value="{{ g }}" {% if patient.gender == g %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Address</label>
+          <input type="text" name="address" class="form-control" value="{{ patient.address }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Blood Group</label>
+          <select name="blood_group" class="form-select">
+            <option value="">Not specified</option>
+            {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+              <option value="{{ bg }}" {% if patient.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Emergency Contact</label>
+          <input type="tel" name="emergency_contact" class="form-control" value="{{ patient.emergency_contact or '' }}">
+        </div>
+      </div>
+
+      <hr class="my-4">
+      <h5 class="fw-bold mb-3">Change Password (Optional)</h5>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Current Password</label>
+          <input type="password" name="current_password" class="form-control">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">New Password</label>
+          <input type="password" name="new_password" class="form-control" minlength="8">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Confirm New Password</label>
+          <input type="password" name="confirm_password" class="form-control" minlength="8">
+        </div>
+      </div>
+
+      <div class="mt-4 text-end">
+        <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

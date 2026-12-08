@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Manage Specializations — Admin Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Medical Specializations</h2>
+      <p class="text-muted small mb-0">Add new clinical departments or toggle their visibility.</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">Dashboard</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="med-card p-4">
+        <h5 class="fw-bold mb-3">Add Specialization</h5>
+        <form method="POST" action="{{ url_for('admin.specializations') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="create">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Department Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" placeholder="e.g., Ophthalmology" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Bootstrap Icon Class</label>
+            <select name="icon_class" class="form-select">
+              <option value="bi-heart-pulse">bi-heart-pulse (Cardiology)</option>
+              <option value="bi-activity">bi-activity (Neurology)</option>
+              <option value="bi-bandaid">bi-bandaid (Orthopedics)</option>
+              <option value="bi-emoji-smile">bi-emoji-smile (Pediatrics)</option>
+              <option value="bi-sun">bi-sun (Dermatology)</option>
+              <option value="bi-eye">bi-eye (Ophthalmology)</option>
+              <option value="bi-lungs">bi-lungs (Pulmonology)</option>
+              <option value="bi-clipboard2-pulse">bi-clipboard2-pulse (General)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea name="description" class="form-control" rows="3" placeholder="Brief summary of services offered..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Add Specialization</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="med-card p-4">
+        <h5 class="fw-bold mb-3">Existing Departments ({{ specializations|length }})</h5>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Department</th>
+                <th>Doctors</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for spec in specializations %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="service-icon-box" style="width: 38px; height: 38px; font-size: 1rem;"><i class="bi {{ spec.icon_class }}"></i></span>
+                      <div>
+                        <div class="fw-semibold">{{ spec.name }}</div>
+                        <div class="small text-muted">{{ spec.description or '—' }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge bg-primary-subtle text-primary-emphasis">{{ doctor_counts.get(spec.id, 0) }}</span></td>
+                  <td>
+                    {% if spec.is_active %}
+                      <span class="badge bg-success-subtle text-success-emphasis">Active</span>
+                    {% else %}
+                      <span class="badge bg-secondary-subtle text-secondary-emphasis">Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <form method="POST" action="{{ url_for('admin.specializations') }}" class="d-inline">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="action" value="toggle">
+                      <input type="hidden" name="spec_id" value="{{ spec.id }}">
+                      <button type="submit" class="btn btn-outline-primary btn-sm">
+                        {{ 'Disable' if spec.is_active else 'Enable' }}
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
