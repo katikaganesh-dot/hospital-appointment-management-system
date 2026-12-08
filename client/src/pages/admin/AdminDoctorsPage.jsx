@@ -6,6 +6,7 @@ import { useToast } from "../../context/ToastContext";
 import DoctorAvatar from "../../components/DoctorAvatar";
 import Pagination from "../../components/Pagination";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import AdminLayout from "../../components/AdminLayout";
 
 export default function AdminDoctorsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -77,34 +78,41 @@ export default function AdminDoctorsPage() {
       showToast(res.data.message, "success");
       loadDoctors();
     } catch (err) {
-      showToast(extractErrorMessage(err, "Delete failed."), "danger");
+      const msg = extractErrorMessage(err, "Delete failed.");
+      if (err?.response?.status === 400 && msg.toLowerCase().includes("active")) {
+        if (
+          window.confirm(
+            `${msg}\n\nDo you want to FORCE delete Dr. ${doc.user?.fullName} anyway?`
+          )
+        ) {
+          try {
+            const forceRes = await apiClient.delete(
+              `/admin/doctors/${doc._id}?force=true`
+            );
+            showToast(forceRes.data.message, "success");
+            loadDoctors();
+            return;
+          } catch (forceErr) {
+            showToast(extractErrorMessage(forceErr, "Delete failed."), "danger");
+            return;
+          }
+        }
+      }
+      showToast(msg, "danger");
     }
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-med-navy">
-            Manage Doctors
-          </h1>
-          <p className="text-xs sm:text-sm text-med-muted">
-            Add new specialists, update profiles, or activate/deactivate accounts.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link
-            to="/admin/dashboard"
-            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-50"
-          >
-            Dashboard
-          </Link>
-          <Link to="/admin/doctors/add" className="btn-med-primary py-2 text-xs">
-            <UserPlus className="h-4 w-4" />
-            Add Doctor
-          </Link>
-        </div>
-      </div>
+    <AdminLayout
+      title="Manage Doctors"
+      subtitle="Add specialists, inspect profiles & schedules, or manage availability."
+      actions={
+        <Link to="/admin/doctors/add" className="btn-med-primary py-2 text-xs">
+          <UserPlus className="h-4 w-4" />
+          Add Doctor
+        </Link>
+      }
+    >
 
       <form onSubmit={handleSearch} className="med-card p-4 mb-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
@@ -218,6 +226,12 @@ export default function AdminDoctorsPage() {
                       </td>
                       <td className="px-3 py-3 text-right whitespace-nowrap space-x-1.5">
                         <Link
+                          to={`/admin/doctors/${doc._id}`}
+                          className="inline-flex rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Profile
+                        </Link>
+                        <Link
                           to={`/admin/doctors/${doc._id}/edit`}
                           className="inline-flex rounded-lg border border-med-primary px-2.5 py-1 text-xs font-semibold text-med-primary hover:bg-med-light"
                         >
@@ -260,6 +274,6 @@ export default function AdminDoctorsPage() {
           </p>
         )}
       </div>
-    </div>
+    </AdminLayout>
   );
 }

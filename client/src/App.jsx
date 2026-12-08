@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import Navbar from "./components/Navbar";
@@ -28,7 +28,9 @@ import DoctorAvailabilityPage from "./pages/doctor/DoctorAvailabilityPage";
 import DoctorProfilePage from "./pages/doctor/DoctorProfilePage";
 
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import AdminLoginPage from "./pages/admin/AdminLoginPage";
 import AdminDoctorsPage from "./pages/admin/AdminDoctorsPage";
+import AdminDoctorDetailPage from "./pages/admin/AdminDoctorDetailPage";
 import AdminDoctorFormPage from "./pages/admin/AdminDoctorFormPage";
 import AdminPatientsPage from "./pages/admin/AdminPatientsPage";
 import AdminPatientDetailPage from "./pages/admin/AdminPatientDetailPage";
@@ -36,16 +38,29 @@ import AdminAppointmentsPage from "./pages/admin/AdminAppointmentsPage";
 import AdminSpecializationsPage from "./pages/admin/AdminSpecializationsPage";
 import AdminPaymentsPage from "./pages/admin/AdminPaymentsPage";
 import AdminReportsPage from "./pages/admin/AdminReportsPage";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
+
+function AppShell({ children }) {
+  const { pathname } = useLocation();
+  const isAdminWorkspace =
+    pathname.startsWith("/admin") && pathname !== "/admin/login";
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {!isAdminWorkspace && <Navbar />}
+      <main className="flex-1">{children}</main>
+      {!isAdminWorkspace && <Footer />}
+    </div>
+  );
+}
 
 export default function App() {
   return (
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
-          <div className="min-h-screen flex flex-col">
-            <Navbar />
-            <main className="flex-1">
-              <Routes>
+          <AppShell>
+            <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<HomePage />} />
                 <Route path="/doctors" element={<DoctorsDirectoryPage />} />
@@ -155,6 +170,11 @@ export default function App() {
                 />
 
                 {/* Admin Routes */}
+                <Route path="/admin/login" element={<AdminLoginPage />} />
+                <Route
+                  path="/admin"
+                  element={<Navigate to="/admin/dashboard" replace />}
+                />
                 <Route
                   path="/admin/dashboard"
                   element={
@@ -176,6 +196,14 @@ export default function App() {
                   element={
                     <ProtectedRoute allowedRoles={["admin"]}>
                       <AdminDoctorFormPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/doctors/:id"
+                  element={
+                    <ProtectedRoute allowedRoles={["admin"]}>
+                      <AdminDoctorDetailPage />
                     </ProtectedRoute>
                   }
                 />
@@ -243,13 +271,19 @@ export default function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route
+                  path="/admin/users"
+                  element={
+                    <ProtectedRoute allowedRoles={["admin"]}>
+                      <AdminUsersPage />
+                    </ProtectedRoute>
+                  }
+                />
 
                 {/* Catch-all 404 */}
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
-            </main>
-            <Footer />
-          </div>
+          </AppShell>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>

@@ -5,6 +5,7 @@ import apiClient, { extractErrorMessage } from "../../api/client";
 import { formatDateShort, formatTime12h } from "../../utils/formatters";
 import StatusBadge from "../../components/StatusBadge";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import AdminLayout from "../../components/AdminLayout";
 
 export default function AdminPatientDetailPage() {
   const { id } = useParams();
@@ -23,30 +24,36 @@ export default function AdminPatientDetailPage() {
   if (loading) return <LoadingSpinner label="Loading patient details..." />;
   if (error || !data?.patient) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="med-card p-8">
-          <p className="text-sm text-rose-600 mb-4">{error || "Patient not found."}</p>
-          <Link to="/admin/patients" className="btn-med-primary">
-            Back to Patients
-          </Link>
+      <AdminLayout title="Patient Profile">
+        <div className="mx-auto max-w-xl py-10 text-center">
+          <div className="med-card p-8">
+            <p className="mb-4 text-sm text-rose-600">{error || "Patient not found."}</p>
+            <Link to="/admin/patients" className="btn-med-primary">
+              Back to Patients
+            </Link>
+          </div>
         </div>
-      </div>
+      </AdminLayout>
     );
   }
 
   const { patient, appointments } = data;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      <Link
-        to="/admin/patients"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-med-primary hover:underline mb-5"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Patients
-      </Link>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <AdminLayout
+      title={patient.user?.fullName || "Patient Profile"}
+      subtitle="Patient demographics, contact records, and consultation history."
+      actions={
+        <Link
+          to="/admin/patients"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-50"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Patients
+        </Link>
+      }
+    >
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-4 med-card p-6">
           <h1 className="text-xl font-bold text-med-navy">
             {patient.user?.fullName}
@@ -128,6 +135,6 @@ export default function AdminPatientDetailPage() {
           )}
         </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 }

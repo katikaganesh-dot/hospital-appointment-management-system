@@ -261,4 +261,115 @@ describe("MediCare Plus MongoDB Atlas & Mongoose CRUD API", () => {
     );
     assert.equal(await Department.findById(deptId), null);
   });
+
+  it("enforces admin RBAC and verifies user management, doctor availability/safeguards, filters & payment export", async () => {
+    const req = ctx.agent();
+    const adminToken = await loginToken(req, "admin@test.local", "AdminPass1");
+    const docToken = await loginToken(req, "doctor@test.local", "DoctorPass1");
+    const patToken = await loginToken(req, "patient@test.local", "PatientPass1");
+
+    // Unauthorized & non-admin role blocking
+    assert.equal((await req.get("/api/admin/users")).status, 401);
+    assert.equal(
+      (await req.get("/api/admin/users").set("Authorization", `Bearer ${patToken}`)).status,
+      403
+    );
+    assert.equal(
+      (await req.get("/api/admin/dashboard").set("Authorization", `Bearer ${docToken}`)).status,
+      403
+    );
+
+    // Admin User Management: list, create admin, toggle status, self-modification guard
+    const usersRes = await req
+      .get("/api/admin/users")
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(usersRes.status, 200);
+    assert.ok(usersRes.body.data.users.length >= 3);
+
+    const newAdminRes = await req
+      .post("/api/admin/users")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        fullName: "Second Admin",
+        email: "admin2@test.local",
+        phone: "+91 90000 00099",
+        password: "AdminPass2",
+        role: "admin",
+      });
+    assert.equal(newAdminRes.status, 201);
+    const createdAdminId = newAdminRes.body.data.user._id;
+
+    const toggleOther = await req
+      .patch(`/api/admin/users/${createdAdminId}/toggle-status`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(toggleOther.status, 200);
+    assert.equal(toggleOther.body.data.isActive, false);
+
+    const currentAdmin = await User.findOne({ email: "admin@test.local" });
+    const selfToggle = await req
+      .patch(`/api/admin/users/${currentAdmin._id}/toggle-status`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(selfToggle.status, 400);
+
+    // Doctor detail & 7-day availability update + delete safeguard
+    const doctor = await Doctor.findOne().sort({ createdAt: 1 });
+    const docDetail = await req
+      .get(`/api/admin/doctors/${doctor._id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(docDetail.status, 200);
+
+    const availGet = await req
+      .get(`/api/admin/doctors/${doctor._id}/availability`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(availGet.status, 200);
+    assert.equal(availGet.body.data.schedule.length, 7);
+
+    const updatedSchedule = availGet.body.data.schedule.map((s) => ({
+      ...s,
+      slotDurationMinutes: 20,
+    }));
+    const availPut = await req
+      .put(`/api/admin/doctors/${doctor._id}/availability`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ isAvailable: true, schedule: updatedSchedule });
+    assert.equal(availPut.status, 200);
+
+    // Book active appointment then verify doctor delete safeguard blocks without force=true
+    const targetDate = futureDateStr(3);
+    const bookRes = await req
+      .post("/api/patient/appointments")
+      .set("Authorization", `Bearer ${patToken}`)
+      .send({
+        doctorId: String(doctor._id),
+        appointmentDate: targetDate,
+        appointmentTime: "09:00",
+        reason: "Safeguard checkup",
+      });
+    assert.equal(bookRes.status, 201);
+
+    const apptFilterRes = await req
+      .get(`/api/admin/appointments?dateFrom=${targetDate}&dateTo=${targetDate}&status=Pending`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(apptFilterRes.status, 200);
+    assert.ok(apptFilterRes.body.data.appointments.length >= 1);
+
+    const blockedDelete = await req
+      .delete(`/api/admin/doctors/${doctor._id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(blockedDelete.status, 400);
+
+    // Department detail & Payment CSV export
+    const dept = await Department.findOne();
+    const deptDetail = await req
+      .get(`/api/admin/departments/${dept._id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(deptDetail.status, 200);
+    assert.ok(Array.isArray(deptDetail.body.data.doctors));
+
+    const payCsv = await req
+      .get("/api/admin/payments/export.csv")
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(payCsv.status, 200);
+    assert.ok(payCsv.text.includes("Payment Code"));
+  });
 });

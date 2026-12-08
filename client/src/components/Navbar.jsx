@@ -136,6 +136,13 @@ export default function Navbar() {
                   <LogIn className="h-4 w-4" />
                   Login
                 </Link>
+                <Link
+                  to="/admin/login"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 text-med-primary" />
+                  Admin
+                </Link>
                 <Link to="/register" className="btn-med-primary py-2">
                   <UserPlus className="h-4 w-4" />
                   Register
@@ -216,6 +223,9 @@ export default function Navbar() {
                 <>
                   <Link to="/login" onClick={closeMenu} className="btn-med-outline flex-1">
                     Login
+                  </Link>
+                  <Link to="/admin/login" onClick={closeMenu} className="btn-med-outline flex-1">
+                    Admin
                   </Link>
                   <Link to="/register" onClick={closeMenu} className="btn-med-primary flex-1">
                     Register

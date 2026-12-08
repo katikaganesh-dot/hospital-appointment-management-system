@@ -2,14 +2,20 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import apiClient, { extractErrorMessage } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
+import AdminLayout from "../../components/AdminLayout";
 import Pagination from "../../components/Pagination";
 import LoadingSpinner from "../../components/LoadingSpinner";
+
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
 export default function AdminPatientsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { showToast } = useToast();
 
   const [q, setQ] = useState(searchParams.get("q") || "");
+  const [gender, setGender] = useState(searchParams.get("gender") || "");
+  const [bloodGroup, setBloodGroup] = useState(searchParams.get("bloodGroup") || "");
+  const [status, setStatus] = useState(searchParams.get("status") || "");
   const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
 
   const [patients, setPatients] = useState([]);
@@ -22,6 +28,9 @@ export default function AdminPatientsPage() {
       const res = await apiClient.get("/admin/patients", {
         params: {
           q: searchParams.get("q") || undefined,
+          gender: searchParams.get("gender") || undefined,
+          bloodGroup: searchParams.get("bloodGroup") || undefined,
+          status: searchParams.get("status") || undefined,
           page,
         },
       });
@@ -36,8 +45,29 @@ export default function AdminPatientsPage() {
 
   useEffect(() => {
     setQ(searchParams.get("q") || "");
+    setGender(searchParams.get("gender") || "");
+    setBloodGroup(searchParams.get("bloodGroup") || "");
+    setStatus(searchParams.get("status") || "");
     loadPatients();
   }, [searchParams, page]);
+
+  const handleFilter = (e) => {
+    e.preventDefault();
+    const next = { page: "1" };
+    if (q.trim()) next.q = q.trim();
+    if (gender) next.gender = gender;
+    if (bloodGroup) next.bloodGroup = bloodGroup;
+    if (status) next.status = status;
+    setSearchParams(next);
+  };
+
+  const handleReset = () => {
+    setQ("");
+    setGender("");
+    setBloodGroup("");
+    setStatus("");
+    setSearchParams({});
+  };
 
   const handleToggle = async (patientId) => {
     try {
@@ -45,40 +75,18 @@ export default function AdminPatientsPage() {
       showToast(res.data.message, "success");
       loadPatients();
     } catch (err) {
-      showToast(extractErrorMessage(err, "Action failed."), "danger");
+      showToast(extractErrorMessage(err, "Update failed."), "danger");
     }
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-med-navy">
-            Registered Patients
-          </h1>
-          <p className="text-xs sm:text-sm text-med-muted">
-            View patient records, appointment counts, and account status.
-          </p>
-        </div>
-        <Link
-          to="/admin/dashboard"
-          className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-50"
-        >
-          Dashboard
-        </Link>
-      </div>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const next = { page: "1" };
-          if (q.trim()) next.q = q.trim();
-          setSearchParams(next);
-        }}
-        className="med-card p-4 mb-6"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-          <div className="md:col-span-9">
+    <AdminLayout
+      title="Manage Patients"
+      subtitle="Search, filter, inspect patient records, or manage patient portal access."
+    >
+      <form onSubmit={handleFilter} className="med-card mb-6 p-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+          <div className="md:col-span-4">
             <input
               type="text"
               value={q}
@@ -87,17 +95,51 @@ export default function AdminPatientsPage() {
               placeholder="Search patient name, email, or phone..."
             />
           </div>
-          <div className="md:col-span-3 flex gap-2">
-            <button type="submit" className="btn-med-primary flex-1">
-              Search
+          <div className="md:col-span-2">
+            <select
+              value={gender}
+              onChange={(e) => setGender(e.target.value)}
+              className="input-med"
+            >
+              <option value="">All Genders</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <select
+              value={bloodGroup}
+              onChange={(e) => setBloodGroup(e.target.value)}
+              className="input-med"
+            >
+              <option value="">All Blood Groups</option>
+              {BLOOD_GROUPS.map((bg) => (
+                <option key={bg} value={bg}>
+                  {bg}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              className="input-med"
+            >
+              <option value="">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="inactive">Deactivated</option>
+            </select>
+          </div>
+          <div className="flex gap-2 md:col-span-2">
+            <button type="submit" className="btn-med-primary flex-1 px-3 text-xs">
+              Filter
             </button>
             <button
               type="button"
-              onClick={() => {
-                setQ("");
-                setSearchParams({});
-              }}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50"
+              onClick={handleReset}
+              className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50"
             >
               Reset
             </button>
@@ -112,65 +154,56 @@ export default function AdminPatientsPage() {
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-med-muted">
+                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                   <tr>
                     <th className="px-3 py-2.5 text-left">Patient</th>
-                    <th className="px-3 py-2.5 text-left">Demographics</th>
-                    <th className="px-3 py-2.5 text-left">Address</th>
-                    <th className="px-3 py-2.5 text-left">Appointments</th>
-                    <th className="px-3 py-2.5 text-left">Status</th>
+                    <th className="px-3 py-2.5 text-left">Contact</th>
+                    <th className="px-3 py-2.5 text-left">Gender / Age</th>
+                    <th className="px-3 py-2.5 text-left">Blood Group</th>
+                    <th className="px-3 py-2.5 text-left">Account</th>
                     <th className="px-3 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-med-border">
-                  {patients.map((pat) => (
-                    <tr key={pat._id}>
-                      <td className="px-3 py-3">
-                        <div className="font-semibold">{pat.user?.fullName}</div>
-                        <div className="text-xs text-med-muted">
-                          {pat.user?.email} &middot; {pat.user?.phone}
-                        </div>
+                <tbody className="divide-y divide-slate-100">
+                  {patients.map((p) => (
+                    <tr key={p._id} className="hover:bg-slate-50">
+                      <td className="px-3 py-3 font-semibold text-slate-900">
+                        {p.user?.fullName}
                       </td>
                       <td className="px-3 py-3 text-xs">
-                        {pat.gender}, Age {pat.age}
-                        {pat.bloodGroup && (
-                          <span className="ml-1.5 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 font-semibold text-rose-700">
-                            {pat.bloodGroup}
-                          </span>
-                        )}
+                        <div>{p.user?.email}</div>
+                        <div className="text-slate-500">{p.user?.phone}</div>
                       </td>
-                      <td className="px-3 py-3 text-xs text-med-muted max-w-xs">
-                        {pat.address}
+                      <td className="px-3 py-3 text-xs">
+                        {p.gender} &middot; {p.age} yrs
                       </td>
-                      <td className="px-3 py-3">
-                        <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-med-primary">
-                          {pat.appointmentCount || 0}
-                        </span>
+                      <td className="px-3 py-3 text-xs font-semibold">
+                        {p.bloodGroup || "—"}
                       </td>
                       <td className="px-3 py-3">
-                        {pat.user?.isActive ? (
-                          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                        {p.user?.isActive ? (
+                          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                             Active
                           </span>
                         ) : (
-                          <span className="rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
+                          <span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
                             Deactivated
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-3 text-right whitespace-nowrap space-x-1.5">
+                      <td className="whitespace-nowrap px-3 py-3 text-right space-x-1.5">
                         <Link
-                          to={`/admin/patients/${pat._id}`}
-                          className="inline-flex rounded-lg border border-med-primary px-2.5 py-1 text-xs font-semibold text-med-primary hover:bg-med-light"
+                          to={`/admin/patients/${p._id}`}
+                          className="inline-flex rounded-lg border border-blue-200 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50"
                         >
-                          View
+                          View Profile
                         </Link>
                         <button
                           type="button"
-                          onClick={() => handleToggle(pat._id)}
+                          onClick={() => handleToggle(p._id)}
                           className="inline-flex rounded-lg border border-amber-300 px-2.5 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-50"
                         >
-                          {pat.user?.isActive ? "Deactivate" : "Activate"}
+                          {p.user?.isActive ? "Deactivate" : "Activate"}
                         </button>
                       </td>
                     </tr>
@@ -190,11 +223,11 @@ export default function AdminPatientsPage() {
             />
           </>
         ) : (
-          <p className="py-12 text-center text-sm text-med-muted">
+          <p className="py-12 text-center text-sm text-slate-500">
             No patients found.
           </p>
         )}
       </div>
-    </div>
+    </AdminLayout>
   );
 }

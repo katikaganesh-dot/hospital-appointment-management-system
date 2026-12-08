@@ -115,6 +115,12 @@ export default function LoginPage() {
             Create a Patient Account
           </Link>
         </p>
+        <p className="mt-2 text-center text-xs text-med-muted">
+          Hospital Administrator?{" "}
+          <Link to="/admin/login" className="font-semibold text-slate-700 hover:text-med-primary hover:underline">
+            Admin Console Login
+          </Link>
+        </p>
       </div>
     </div>
   );

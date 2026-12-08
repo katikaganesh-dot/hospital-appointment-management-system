@@ -7,6 +7,7 @@ import { ArrowLeft, Save } from "lucide-react";
 import apiClient, { extractErrorMessage } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import AdminLayout from "../../components/AdminLayout";
 
 function createSchema(isEdit) {
   return z
@@ -151,16 +152,10 @@ export default function AdminDoctorFormPage() {
   if (loading) return <LoadingSpinner label="Loading doctor form..." />;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-med-navy">
-            {isEdit ? `Edit Doctor: Dr. ${doctorName}` : "Add New Doctor"}
-          </h1>
-          <p className="text-xs sm:text-sm text-med-muted">
-            Configure doctor credentials, specialization, fee, and availability.
-          </p>
-        </div>
+    <AdminLayout
+      title={isEdit ? `Edit Doctor: Dr. ${doctorName}` : "Add New Doctor"}
+      subtitle="Configure doctor credentials, specialization, fee, and availability."
+      actions={
         <Link
           to="/admin/doctors"
           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-50"
@@ -168,7 +163,9 @@ export default function AdminDoctorFormPage() {
           <ArrowLeft className="h-4 w-4" />
           Back to Doctors
         </Link>
-      </div>
+      }
+    >
+      <div className="mx-auto max-w-4xl">
 
       <div className="med-card p-6 sm:p-8">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -343,6 +340,7 @@ export default function AdminDoctorFormPage() {
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </AdminLayout>
   );
 }

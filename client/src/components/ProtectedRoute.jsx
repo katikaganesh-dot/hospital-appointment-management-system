@@ -11,9 +11,12 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   }
 
   if (!isAuthenticated || !user) {
+    const loginPath = location.pathname.startsWith("/admin")
+      ? "/admin/login"
+      : "/login";
     return (
       <Navigate
-        to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`}
+        to={`${loginPath}?next=${encodeURIComponent(location.pathname + location.search)}`}
         replace
       />
     );

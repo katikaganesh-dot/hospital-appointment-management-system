@@ -57,7 +57,12 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li>
                 <Link to="/login" className="hover:text-sky-400 transition">
-                  Patient / Doctor / Admin Login
+                  Patient / Doctor Login
+                </Link>
+              </li>
+              <li>
+                <Link to="/admin/login" className="hover:text-sky-400 transition">
+                  Admin Console Login
                 </Link>
               </li>
               <li>
