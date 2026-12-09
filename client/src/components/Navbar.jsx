@@ -22,10 +22,13 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = () => {
+    const prevRole = user?.role;
     logout();
     setMobileOpen(false);
     showToast("You have been logged out securely.", "info");
-    navigate("/login");
+    if (prevRole === "admin") navigate("/admin/login");
+    else if (prevRole === "patient") navigate("/patient/login");
+    else navigate("/login");
   };
 
   const closeMenu = () => setMobileOpen(false);
@@ -132,16 +135,16 @@ export default function Navbar() {
               </>
             ) : (
               <>
-                <Link to="/login" className="btn-med-outline py-2">
+                <Link to="/patient/login" className="btn-med-outline py-2">
                   <LogIn className="h-4 w-4" />
-                  Login
+                  Patient Login
                 </Link>
                 <Link
                   to="/admin/login"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 text-med-primary" />
-                  Admin
+                  Admin Login
                 </Link>
                 <Link to="/register" className="btn-med-primary py-2">
                   <UserPlus className="h-4 w-4" />
@@ -221,13 +224,13 @@ export default function Navbar() {
                 </>
               ) : (
                 <>
-                  <Link to="/login" onClick={closeMenu} className="btn-med-outline flex-1">
-                    Login
+                  <Link to="/patient/login" onClick={closeMenu} className="btn-med-outline flex-1 min-w-[130px] whitespace-nowrap">
+                    Patient Login
                   </Link>
-                  <Link to="/admin/login" onClick={closeMenu} className="btn-med-outline flex-1">
-                    Admin
+                  <Link to="/admin/login" onClick={closeMenu} className="btn-med-outline flex-1 min-w-[130px] whitespace-nowrap">
+                    Admin Login
                   </Link>
-                  <Link to="/register" onClick={closeMenu} className="btn-med-primary flex-1">
+                  <Link to="/register" onClick={closeMenu} className="btn-med-primary flex-1 min-w-[130px] whitespace-nowrap">
                     Register
                   </Link>
                 </>

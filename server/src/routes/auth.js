@@ -131,7 +131,7 @@ function createAuthRouter(config) {
     }
   });
 
-  router.post("/login", loginLimiter, async (req, res, next) => {
+  async function handleLogin(req, res, next, requiredRole = null) {
     try {
       const email = String(req.body.email || "").trim().toLowerCase();
       const password = String(req.body.password || "");
@@ -156,6 +156,15 @@ function createAuthRouter(config) {
           success: false,
           message:
             "Your account has been deactivated by the administrator. Please contact support.",
+        });
+      }
+
+      if (requiredRole && user.role !== requiredRole) {
+        const label =
+          requiredRole.charAt(0).toUpperCase() + requiredRole.slice(1);
+        return res.status(403).json({
+          success: false,
+          message: `Access denied. Only authorized ${label} accounts can sign in here.`,
         });
       }
 
@@ -189,7 +198,17 @@ function createAuthRouter(config) {
     } catch (err) {
       return next(err);
     }
-  });
+  }
+
+  router.post("/login", loginLimiter, (req, res, next) =>
+    handleLogin(req, res, next, null)
+  );
+  router.post("/admin/login", loginLimiter, (req, res, next) =>
+    handleLogin(req, res, next, "admin")
+  );
+  router.post("/patient/login", loginLimiter, (req, res, next) =>
+    handleLogin(req, res, next, "patient")
+  );
 
   router.get("/me", authenticate, (req, res) => {
     return res.json({

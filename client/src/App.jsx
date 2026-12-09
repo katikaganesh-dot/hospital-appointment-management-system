@@ -70,6 +70,11 @@ export default function App() {
                 <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
                 {/* Patient Routes */}
+                <Route path="/patient/login" element={<LoginPage />} />
+                <Route
+                  path="/patient"
+                  element={<Navigate to="/patient/dashboard" replace />}
+                />
                 <Route
                   path="/patient/dashboard"
                   element={

@@ -13,6 +13,8 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   if (!isAuthenticated || !user) {
     const loginPath = location.pathname.startsWith("/admin")
       ? "/admin/login"
+      : location.pathname.startsWith("/patient")
+      ? "/patient/login"
       : "/login";
     return (
       <Navigate

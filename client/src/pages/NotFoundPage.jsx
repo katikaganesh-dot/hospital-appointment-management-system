@@ -10,9 +10,17 @@ export default function NotFoundPage() {
         <p className="text-sm text-med-muted mb-6">
           The requested page could not be found or has been moved.
         </p>
-        <Link to="/" className="btn-med-primary">
-          Return to Homepage
-        </Link>
+        <div className="flex flex-wrap justify-center gap-2.5">
+          <Link to="/" className="btn-med-primary">
+            Return to Homepage
+          </Link>
+          <Link to="/patient/login" className="btn-med-outline">
+            Patient Login
+          </Link>
+          <Link to="/admin/login" className="btn-med-outline">
+            Admin Login
+          </Link>
+        </div>
       </div>
     </div>
   );

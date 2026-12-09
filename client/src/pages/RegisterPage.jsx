@@ -76,7 +76,7 @@ export default function RegisterPage() {
         "Registration successful! Please sign in with your credentials.",
         "success"
       );
-      navigate("/login");
+      navigate("/patient/login");
     } catch (err) {
       showToast(extractErrorMessage(err, "Unable to complete registration."), "danger");
     }
@@ -239,7 +239,7 @@ export default function RegisterPage() {
           <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span className="text-xs text-med-muted">
               Already registered?{" "}
-              <Link to="/login" className="font-semibold text-med-primary hover:underline">
+              <Link to="/patient/login" className="font-semibold text-med-primary hover:underline">
                 Sign In
               </Link>
             </span>

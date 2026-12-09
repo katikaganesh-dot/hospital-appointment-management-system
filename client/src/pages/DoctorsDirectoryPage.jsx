@@ -193,7 +193,7 @@ export default function DoctorsDirectoryPage() {
                       to={
                         isAuthenticated && user?.role === "patient"
                           ? `/patient/book/${doc._id}`
-                          : `/login?next=${encodeURIComponent(`/patient/book/${doc._id}`)}`
+                          : `/patient/login?next=${encodeURIComponent(`/patient/book/${doc._id}`)}`
                       }
                       className="btn-med-primary py-2 text-xs"
                     >

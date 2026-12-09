@@ -372,4 +372,42 @@ describe("MediCare Plus MongoDB Atlas & Mongoose CRUD API", () => {
     assert.equal(payCsv.status, 200);
     assert.ok(payCsv.text.includes("Payment Code"));
   });
+
+  it("enforces role-specific /api/auth/admin/login and /api/auth/patient/login endpoints", async () => {
+    const req = ctx.agent();
+
+    const adminOk = await req.post("/api/auth/admin/login").send({
+      email: "admin@test.local",
+      password: "AdminPass1",
+    });
+    assert.equal(adminOk.status, 200);
+    assert.equal(adminOk.body.data.user.role, "admin");
+    assert.ok(adminOk.body.data.token);
+
+    const patientAsAdmin = await req.post("/api/auth/admin/login").send({
+      email: "patient@test.local",
+      password: "PatientPass1",
+    });
+    assert.equal(patientAsAdmin.status, 403);
+
+    const patientOk = await req.post("/api/auth/patient/login").send({
+      email: "patient@test.local",
+      password: "PatientPass1",
+    });
+    assert.equal(patientOk.status, 200);
+    assert.equal(patientOk.body.data.user.role, "patient");
+    assert.ok(patientOk.body.data.token);
+
+    const adminAsPatient = await req.post("/api/auth/patient/login").send({
+      email: "admin@test.local",
+      password: "AdminPass1",
+    });
+    assert.equal(adminAsPatient.status, 403);
+
+    const docAsPatient = await req.post("/api/auth/patient/login").send({
+      email: "doctor@test.local",
+      password: "DoctorPass1",
+    });
+    assert.equal(docAsPatient.status, 403);
+  });
 });

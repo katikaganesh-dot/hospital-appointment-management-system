@@ -33,8 +33,14 @@ export function AuthProvider({ children }) {
     loadSession();
   }, [loadSession]);
 
-  const login = async (email, password) => {
-    const res = await apiClient.post("/auth/login", { email, password });
+  const login = async (email, password, portalRole = null) => {
+    const endpoint =
+      portalRole === "admin"
+        ? "/auth/admin/login"
+        : portalRole === "patient"
+        ? "/auth/patient/login"
+        : "/auth/login";
+    const res = await apiClient.post(endpoint, { email, password });
     const { token, user: loggedUser, profile: loggedProfile } = res.data.data;
     localStorage.setItem("medicare_token", token);
     setUser(loggedUser);

@@ -180,7 +180,7 @@ export default function DoctorDetailPage() {
               ) : (
                 <div className="space-y-2.5">
                   <Link
-                    to={`/login?next=${encodeURIComponent(`/patient/book/${doctor._id}`)}`}
+                    to={`/patient/login?next=${encodeURIComponent(`/patient/book/${doctor._id}`)}`}
                     className="btn-med-primary w-full"
                   >
                     <LogIn className="h-4 w-4" />

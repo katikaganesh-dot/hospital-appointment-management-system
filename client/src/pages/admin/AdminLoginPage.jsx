@@ -38,7 +38,7 @@ export default function AdminLoginPage() {
   const onSubmit = async (values) => {
     setRoleError("");
     try {
-      const loggedUser = await login(values.email, values.password);
+      const loggedUser = await login(values.email, values.password, "admin");
       if (loggedUser?.role !== "admin") {
         logout();
         const msg =
@@ -146,13 +146,16 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
-          <Link to="/login" className="inline-flex items-center gap-1 hover:text-blue-600">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
+          <Link to="/patient/login" className="inline-flex items-center gap-1 hover:text-blue-600">
             <ArrowLeft className="h-3.5 w-3.5" />
-            Standard Portal Login
+            Patient Login
+          </Link>
+          <Link to="/login" className="hover:text-blue-600">
+            Doctor / Staff Login
           </Link>
           <Link to="/" className="hover:text-blue-600">
-            MediCare Plus Home
+            Home
           </Link>
         </div>
       </div>

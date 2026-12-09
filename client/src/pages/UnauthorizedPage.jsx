@@ -10,9 +10,17 @@ export default function UnauthorizedPage() {
         <p className="text-sm text-med-muted mb-6">
           You do not have permission to view this page or perform this action.
         </p>
-        <Link to="/" className="btn-med-primary">
-          Return to Homepage
-        </Link>
+        <div className="flex flex-wrap justify-center gap-2.5">
+          <Link to="/" className="btn-med-primary">
+            Return to Homepage
+          </Link>
+          <Link to="/patient/login" className="btn-med-outline">
+            Patient Login
+          </Link>
+          <Link to="/admin/login" className="btn-med-outline">
+            Admin Login
+          </Link>
+        </div>
       </div>
     </div>
   );

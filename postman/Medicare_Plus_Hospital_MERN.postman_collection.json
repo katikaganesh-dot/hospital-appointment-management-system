@@ -51,6 +51,30 @@
           }
         },
         {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/admin/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@medicarehospital.local\",\n  \"password\": \"<ADMIN_PASSWORD>\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Patient Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/patient/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aarav.patient@example.local\",\n  \"password\": \"<PATIENT_PASSWORD>\"\n}"
+            }
+          }
+        },
+        {
           "name": "Current User (/me)",
           "request": {
             "method": "GET",

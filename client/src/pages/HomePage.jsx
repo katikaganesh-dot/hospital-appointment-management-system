@@ -303,7 +303,7 @@ export default function HomePage() {
                       to={
                         isAuthenticated && user?.role === "patient"
                           ? `/patient/book/${doc._id}`
-                          : `/login?next=${encodeURIComponent(`/patient/book/${doc._id}`)}`
+                          : `/patient/login?next=${encodeURIComponent(`/patient/book/${doc._id}`)}`
                       }
                       className="btn-med-primary py-2 text-xs"
                     >
@@ -438,9 +438,9 @@ export default function HomePage() {
                     <UserPlus className="h-4 w-4" />
                     Register as New Patient
                   </Link>
-                  <Link to="/login" className="btn-med-outline w-full py-2.5">
+                  <Link to="/patient/login" className="btn-med-outline w-full py-2.5">
                     <LogIn className="h-4 w-4" />
-                    Sign In to Existing Account
+                    Patient Portal Login
                   </Link>
                   <Link
                     to="/admin/login"
@@ -448,6 +448,9 @@ export default function HomePage() {
                   >
                     <ShieldCheck className="h-4 w-4 text-med-primary" />
                     Admin Console Login
+                  </Link>
+                  <Link to="/login" className="block text-center text-xs font-semibold text-med-muted hover:text-med-primary pt-1">
+                    Doctor / Staff Portal Login →
                   </Link>
                 </div>
               </div>
